@@ -16,6 +16,7 @@ namespace MonoGame.Effect
 
 			var parseDataPtr = MojoShader.NativeMethods.MOJOSHADER_parse (
 				"glsl",
+                "main",
 				byteCode,
 				byteCode.Length,
 				IntPtr.Zero,
@@ -186,8 +187,8 @@ namespace MonoGame.Effect
 				glslCode = "#extension GL_OES_standard_derivatives : enable\r\n" + glslCode;
 			}
 
-			// Store the code for serialization.
-			dxshader.ShaderCode = Encoding.ASCII.GetBytes (glslCode);
+            // Store the code for serialization.
+            dxshader.ShaderCode = Encoding.ASCII.GetBytes (glslCode);
 
 			return dxshader;
 		}

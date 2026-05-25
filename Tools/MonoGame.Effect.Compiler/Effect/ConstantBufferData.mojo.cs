@@ -18,8 +18,10 @@ namespace MonoGame.Effect
 			int minRegister = short.MaxValue;
 			int maxRegister = 0;
 
-			var registerSize = (set == MojoShader.MOJOSHADER_symbolRegisterSet.MOJOSHADER_SYMREGSET_BOOL ? 1 : 4) * 4;
+            int elemSize = (set == MojoShader.MOJOSHADER_symbolRegisterSet.MOJOSHADER_SYMREGSET_BOOL ? 1 : 4);
+            var registerSize = (set == MojoShader.MOJOSHADER_symbolRegisterSet.MOJOSHADER_SYMREGSET_BOOL ? 1 : 4) * 4;
 
+            int offset = 0;
 			foreach (var symbol in symbols) {
 				if (symbol.register_set != set)
 					continue;
@@ -27,7 +29,7 @@ namespace MonoGame.Effect
 				// Create the parameter.
 				var parm = GetParameterFromSymbol (symbol);
 
-				var offset = (int)symbol.register_index * registerSize;
+				//var offset = (int)symbol.register_index * registerSize;
 				parm.bufferOffset = offset;
 
 				Parameters.Add (parm);
@@ -35,9 +37,11 @@ namespace MonoGame.Effect
 
                 minRegister = Math.Min(minRegister, (int)symbol.register_index);
                 maxRegister = Math.Max(maxRegister, (int)(symbol.register_index + symbol.register_count));
+                offset += (int)(symbol.info.columns * symbol.info.rows * symbol.info.elements * elemSize + registerSize - 1) / registerSize * registerSize;
             }
 
-            Size = Math.Max(maxRegister - minRegister, 0) * registerSize;
+            //Size = Math.Max(maxRegister - minRegister, 0) * registerSize;
+            Size = offset;
         }
 
         private static EffectObject.d3dx_parameter GetParameterFromSymbol(MojoShader.MOJOSHADER_symbol symbol)
@@ -64,6 +68,11 @@ namespace MonoGame.Effect
 
                 case MojoShader.MOJOSHADER_symbolClass.MOJOSHADER_SYMCLASS_MATRIX_COLUMNS:
                     param.class_ = EffectObject.D3DXPARAMETER_CLASS.MATRIX_COLUMNS;
+
+                    // From: https://github.com/MonoGame/MonoGame/pull/8000/changes#diff-c6761a64b6295a1d99b2d94aa983dbbf0a7739b6e35ae2a6c20e59e9b1526090
+                    // MojoShader optimizes matrices to occupy less registers.
+                    // This effectively convert a Matrix4x4 into Matrix4x3, Matrix4x2 or Matrix4x1.
+                    param.columns = Math.Min(param.columns, symbol.register_count);
                     break;
 
                 default:

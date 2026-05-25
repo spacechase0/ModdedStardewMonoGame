@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "MonoGame.Effect.Compiler": {
+      "commandName": "Project",
+      "commandLineArgs": "C:\\Users\\space\\Programming\\Modding\\StardewValley\\StardewValleyMods\\gameplay\\overhaul\\Stardew3D\\assets_work\\GenericModelEffect.fx C:\\Users\\space\\Programming\\Modding\\StardewValley\\StardewValleyMods\\gameplay\\overhaul\\Stardew3D\\assets\\GenericModelEffect.mgfxo /Profile:OpenGL"
+    }
+  }
+}
