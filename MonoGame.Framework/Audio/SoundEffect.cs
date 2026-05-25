@@ -1,4 +1,4 @@
-// MonoGame - Copyright (C) The MonoGame Team
+// MonoGame - Copyright (C) MonoGame Foundation, Inc
 // This file is subject to the terms and conditions defined in
 // file 'LICENSE.txt', which is part of this source code package.
 ﻿
@@ -62,7 +62,7 @@ namespace Microsoft.Xna.Framework.Audio
 
                     int read_samples = vorbis_reader.ReadSamples(float_buffer, 0, (int)float_buffer.Length);
 
-                    OggStream.CastBuffer(float_buffer, cast_buffer, read_samples);
+                    OggStreamer.Instance.CastBuffer(float_buffer, cast_buffer, read_samples);
                     Buffer.BlockCopy(cast_buffer, 0, xna_buffer, 0, read_samples * bytes_per_sample);
 
                     _duration = vorbis_reader.TotalTime;
@@ -153,6 +153,12 @@ namespace Microsoft.Xna.Framework.Audio
                 throw;
             }
         }
+        
+        internal static void Shutdown()
+        {
+            PlatformShutdown();
+            _systemState = SoundSystemState.NotInitialized;
+        }
 
         #endregion
 
@@ -196,9 +202,6 @@ namespace Microsoft.Xna.Framework.Audio
                 throw new ArgumentException("Ensure that the buffer length is non-zero.", "buffer");
 
             var blockAlign = (int)channels * 2;
-            if ((count % blockAlign) != 0)
-                throw new ArgumentException("Ensure that the buffer meets the block alignment requirements for the number of channels.", "buffer");
-
             if (count <= 0)
                 throw new ArgumentException("Ensure that the count is greater than zero.", "count");
             if ((count % blockAlign) != 0)
@@ -331,6 +334,7 @@ namespace Microsoft.Xna.Framework.Audio
         /// <remarks>The stream must point to the head of a valid wave file in the RIFF bitstream format.  The formats supported are:
         /// <list type="bullet">
         /// <item>
+        /// <param name="vorbis">TODO: document this</param>
         /// <description>8-bit unsigned PCM</description>
         /// <description>16-bit signed PCM</description>
         /// <description>24-bit signed PCM</description>
@@ -493,8 +497,8 @@ namespace Microsoft.Xna.Framework.Audio
         /// <para>Each SoundEffectInstance has its own Volume property that is independent to SoundEffect.MasterVolume. During playback SoundEffectInstance.Volume is multiplied by SoundEffect.MasterVolume.</para>
         /// <para>This property is used to adjust the volume on all current and newly created SoundEffectInstances. The volume of an individual SoundEffectInstance can be adjusted on its own.</para>
         /// </remarks>
-        public static float MasterVolume 
-        { 
+        public static float MasterVolume
+        {
             get { return _masterVolume; }
             set
             {
@@ -503,7 +507,7 @@ namespace Microsoft.Xna.Framework.Audio
 
                 if (_masterVolume == value)
                     return;
-                
+
                 _masterVolume = value;
                 SoundEffectInstancePool.UpdateMasterVolume();
             }
@@ -523,7 +527,7 @@ namespace Microsoft.Xna.Framework.Audio
             set
             {
                 if (value <= 0f)
-                    throw new ArgumentOutOfRangeException ("value", "value of DistanceScale");
+                    throw new ArgumentOutOfRangeException("value", "value of DistanceScale");
 
                 _distanceScale = value;
             }
@@ -547,7 +551,7 @@ namespace Microsoft.Xna.Framework.Audio
                 //   although the documentation does not say it throws an error we will anyway
                 //   just so it is like the DistanceScale
                 if (value < 0.0f)
-                    throw new ArgumentOutOfRangeException ("value", "value of DopplerScale");
+                    throw new ArgumentOutOfRangeException("value", "value of DopplerScale");
 
                 _dopplerScale = value;
             }
@@ -605,6 +609,5 @@ namespace Microsoft.Xna.Framework.Audio
         }
 
         #endregion
-
     }
 }

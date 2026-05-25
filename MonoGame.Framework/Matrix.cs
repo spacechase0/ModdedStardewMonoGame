@@ -492,35 +492,31 @@ namespace Microsoft.Xna.Framework
         public static void CreateBillboard(ref Vector3 objectPosition, ref Vector3 cameraPosition,
             ref Vector3 cameraUpVector, Vector3? cameraForwardVector, out Matrix result)
         {
-            Vector3 vector;
-            Vector3 vector2;
-            Vector3 vector3;
-            vector.X = objectPosition.X - cameraPosition.X;
-            vector.Y = objectPosition.Y - cameraPosition.Y;
-            vector.Z = objectPosition.Z - cameraPosition.Z;
-            float num = vector.LengthSquared();
+            Vector3 cameraDir = objectPosition - cameraPosition;
+
+            // Normalize cameraDir
+            float num = cameraDir.LengthSquared();
             if (num < 0.0001f)
             {
-                vector = cameraForwardVector.HasValue ? -cameraForwardVector.Value : Vector3.Forward;
+                cameraDir = cameraForwardVector.HasValue ? -cameraForwardVector.Value : Vector3.Forward;
             }
             else
             {
-                Vector3.Multiply(ref vector, (float)(1f / ((float)Math.Sqrt((double)num))), out vector);
+                Vector3.Multiply(ref cameraDir, 1f / MathF.Sqrt(num), out cameraDir);
             }
-            Vector3.Cross(ref cameraUpVector, ref vector, out vector3);
-            vector3.Normalize();
-            Vector3.Cross(ref vector, ref vector3, out vector2);
-            result.M11 = vector3.X;
-            result.M12 = vector3.Y;
-            result.M13 = vector3.Z;
+            Vector3 right = Vector3.Normalize(Vector3.Cross(cameraUpVector, cameraDir));
+            Vector3 up = Vector3.Cross(cameraDir, right);
+            result.M11 = right.X;
+            result.M12 = right.Y;
+            result.M13 = right.Z;
             result.M14 = 0;
-            result.M21 = vector2.X;
-            result.M22 = vector2.Y;
-            result.M23 = vector2.Z;
+            result.M21 = up.X;
+            result.M22 = up.Y;
+            result.M23 = up.Z;
             result.M24 = 0;
-            result.M31 = vector.X;
-            result.M32 = vector.Y;
-            result.M33 = vector.Z;
+            result.M31 = cameraDir.X;
+            result.M32 = cameraDir.Y;
+            result.M33 = cameraDir.Z;
             result.M34 = 0;
             result.M41 = objectPosition.X;
             result.M42 = objectPosition.Y;
@@ -572,7 +568,7 @@ namespace Microsoft.Xna.Framework
 		    }
 		    else
 		    {
-		        Vector3.Multiply(ref vector2, (float) (1f / ((float) Math.Sqrt((double) num2))), out vector2);
+		        Vector3.Multiply(ref vector2, 1f / MathF.Sqrt(num2), out vector2);
 		    }
 		    Vector3 vector4 = rotateAxis;
 		    Vector3.Dot(ref rotateAxis, ref vector2, out num);
@@ -648,8 +644,8 @@ namespace Microsoft.Xna.Framework
             float x = axis.X;
 		    float y = axis.Y;
 		    float z = axis.Z;
-		    float num2 = (float) Math.Sin((double) angle);
-		    float num = (float) Math.Cos((double) angle);
+		    float num2 = MathF.Sin(angle);
+		    float num = MathF.Cos(angle);
 		    float num11 = x * x;
 		    float num10 = y * y;
 		    float num9 = z * z;
@@ -914,7 +910,7 @@ namespace Microsoft.Xna.Framework
         /// <param name="width">Width of the viewing volume.</param>
         /// <param name="height">Height of the viewing volume.</param>
         /// <param name="nearPlaneDistance">Distance to the near plane.</param>
-        /// <param name="farPlaneDistance">Distance to the far plane.</param>
+        /// <param name="farPlaneDistance">Distance to the far plane, or <see cref="float.PositiveInfinity"/>.</param>
         /// <param name="result">The new projection <see cref="Matrix"/> for perspective view as an output parameter.</param>
         public static void CreatePerspective(float width, float height, float nearPlaneDistance, float farPlaneDistance, out Matrix result)
         {
@@ -930,15 +926,18 @@ namespace Microsoft.Xna.Framework
 		    {
 		        throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
 		    }
-		    result.M11 = (2f * nearPlaneDistance) / width;
-		    result.M12 = result.M13 = result.M14 = 0f;
-		    result.M22 = (2f * nearPlaneDistance) / height;
-		    result.M21 = result.M23 = result.M24 = 0f;
-		    result.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
-		    result.M31 = result.M32 = 0f;
-		    result.M34 = -1f;
-		    result.M41 = result.M42 = result.M44 = 0f;
-		    result.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+
+            var negFarRange = float.IsPositiveInfinity(farPlaneDistance) ? -1.0f : farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+
+            result.M11 = (2.0f * nearPlaneDistance) / width;
+            result.M12 = result.M13 = result.M14 = 0.0f;
+            result.M22 = (2.0f * nearPlaneDistance) / height;
+            result.M21 = result.M23 = result.M24 = 0.0f;            
+            result.M33 = negFarRange;
+            result.M31 = result.M32 = 0.0f;
+            result.M34 = -1.0f;
+            result.M41 = result.M42 = result.M44 = 0.0f;
+            result.M43 = nearPlaneDistance * negFarRange;
         }
 
         /// <summary>
@@ -947,7 +946,7 @@ namespace Microsoft.Xna.Framework
         /// <param name="fieldOfView">Field of view in the y direction in radians.</param>
         /// <param name="aspectRatio">Width divided by height of the viewing volume.</param>
         /// <param name="nearPlaneDistance">Distance to the near plane.</param>
-        /// <param name="farPlaneDistance">Distance to the far plane.</param>
+        /// <param name="farPlaneDistance">Distance to the far plane, or <see cref="float.PositiveInfinity"/>.</param>
         /// <returns>The new projection <see cref="Matrix"/> for perspective view with FOV.</returns>
         public static Matrix CreatePerspectiveFieldOfView(float fieldOfView, float aspectRatio, float nearPlaneDistance, float farPlaneDistance)
         {
@@ -962,7 +961,7 @@ namespace Microsoft.Xna.Framework
         /// <param name="fieldOfView">Field of view in the y direction in radians.</param>
         /// <param name="aspectRatio">Width divided by height of the viewing volume.</param>
         /// <param name="nearPlaneDistance">Distance of the near plane.</param>
-        /// <param name="farPlaneDistance">Distance of the far plane.</param>
+        /// <param name="farPlaneDistance">Distance of the far plane, or <see cref="float.PositiveInfinity"/>.</param>
         /// <param name="result">The new projection <see cref="Matrix"/> for perspective view with FOV as an output parameter.</param>
         public static void CreatePerspectiveFieldOfView(float fieldOfView, float aspectRatio, float nearPlaneDistance, float farPlaneDistance, out Matrix result)
         {
@@ -982,17 +981,20 @@ namespace Microsoft.Xna.Framework
 		    {
 		        throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
 		    }
-		    float num = 1f / ((float) Math.Tan((double) (fieldOfView * 0.5f)));
-		    float num9 = num / aspectRatio;
-		    result.M11 = num9;
-		    result.M12 = result.M13 = result.M14 = 0;
-		    result.M22 = num;
-		    result.M21 = result.M23 = result.M24 = 0;
-		    result.M31 = result.M32 = 0f;
-		    result.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
-		    result.M34 = -1;
-		    result.M41 = result.M42 = result.M44 = 0;
-		    result.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+
+            var yScale = 1.0f / (float)Math.Tan((double)fieldOfView * 0.5f);
+            var xScale = yScale / aspectRatio;
+            var negFarRange = float.IsPositiveInfinity(farPlaneDistance) ? -1.0f : farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+
+            result.M11 = xScale;
+            result.M12 = result.M13 = result.M14 = 0.0f;
+            result.M22 = yScale;
+            result.M21 = result.M23 = result.M24 = 0.0f;
+            result.M31 = result.M32 = 0.0f;            
+            result.M33 = negFarRange;
+            result.M34 = -1.0f;
+            result.M41 = result.M42 = result.M44 = 0.0f;
+            result.M43 = nearPlaneDistance * negFarRange;
         }
 
         /// <summary>
@@ -1083,8 +1085,8 @@ namespace Microsoft.Xna.Framework
         {
             result = Matrix.Identity;
 
-			var val1 = (float)Math.Cos(radians);
-			var val2 = (float)Math.Sin(radians);
+			var val1 = MathF.Cos(radians);
+			var val2 = MathF.Sin(radians);
 			
             result.M22 = val1;
             result.M23 = val2;
@@ -1113,8 +1115,8 @@ namespace Microsoft.Xna.Framework
         {
             result = Matrix.Identity;
 
-            var val1 = (float)Math.Cos(radians);
-			var val2 = (float)Math.Sin(radians);
+            var val1 = MathF.Cos(radians);
+			var val2 = MathF.Sin(radians);
 			
             result.M11 = val1;
             result.M13 = -val2;
@@ -1143,8 +1145,8 @@ namespace Microsoft.Xna.Framework
         {
             result = Matrix.Identity;
 
-			var val1 = (float)Math.Cos(radians);
-			var val2 = (float)Math.Sin(radians);
+			var val1 = MathF.Cos(radians);
+			var val2 = MathF.Sin(radians);
 			
             result.M11 = val1;
             result.M12 = val2;
@@ -1477,9 +1479,9 @@ namespace Microsoft.Xna.Framework
             float ys = (Math.Sign(M21 * M22 * M23 * M24) < 0) ? -1 : 1;
             float zs = (Math.Sign(M31 * M32 * M33 * M34) < 0) ? -1 : 1;
 
-            scale.X = xs * (float)Math.Sqrt(this.M11 * this.M11 + this.M12 * this.M12 + this.M13 * this.M13);
-            scale.Y = ys * (float)Math.Sqrt(this.M21 * this.M21 + this.M22 * this.M22 + this.M23 * this.M23);
-            scale.Z = zs * (float)Math.Sqrt(this.M31 * this.M31 + this.M32 * this.M32 + this.M33 * this.M33);
+            scale.X = xs * MathF.Sqrt(this.M11 * this.M11 + this.M12 * this.M12 + this.M13 * this.M13);
+            scale.Y = ys * MathF.Sqrt(this.M21 * this.M21 + this.M22 * this.M22 + this.M23 * this.M23);
+            scale.Z = zs * MathF.Sqrt(this.M31 * this.M31 + this.M32 * this.M32 + this.M33 * this.M33);
 
             if (scale.X == 0.0 || scale.Y == 0.0 || scale.Z == 0.0)
             {
@@ -2053,6 +2055,19 @@ namespace Microsoft.Xna.Framework
         }
 
         /// <summary>
+        /// Converts a <see cref="System.Numerics.Matrix4x4"/> to a <see cref="Matrix"/>.
+        /// </summary>
+        /// <param name="value">The converted value.</param>
+        public static implicit operator Matrix(System.Numerics.Matrix4x4 value)
+        {
+            return new Matrix(
+                value.M11, value.M12, value.M13, value.M14,
+                value.M21, value.M22, value.M23, value.M24,
+                value.M31, value.M32, value.M33, value.M34,
+                value.M41, value.M42, value.M43, value.M44);
+        }
+
+        /// <summary>
         /// Adds two matrixes.
         /// </summary>
         /// <param name="matrix1">Source <see cref="Matrix"/> on the left of the add sign.</param>
@@ -2264,6 +2279,33 @@ namespace Microsoft.Xna.Framework
         }
 
         /// <summary>
+        /// Multiplies the elements of matrix by a scalar.
+        /// </summary>
+        /// <param name="scaleFactor">Scalar value on the left of the mul sign.</param>
+        /// <param name="matrix">Source <see cref="Matrix"/> on the right of the mul sign.</param>
+        /// <returns>Result of the matrix multiplication with a scalar.</returns>
+        public static Matrix operator *(float scaleFactor, Matrix matrix)
+        {
+		    matrix.M11 = matrix.M11 * scaleFactor;
+		    matrix.M12 = matrix.M12 * scaleFactor;
+		    matrix.M13 = matrix.M13 * scaleFactor;
+		    matrix.M14 = matrix.M14 * scaleFactor;
+		    matrix.M21 = matrix.M21 * scaleFactor;
+		    matrix.M22 = matrix.M22 * scaleFactor;
+		    matrix.M23 = matrix.M23 * scaleFactor;
+		    matrix.M24 = matrix.M24 * scaleFactor;
+		    matrix.M31 = matrix.M31 * scaleFactor;
+		    matrix.M32 = matrix.M32 * scaleFactor;
+		    matrix.M33 = matrix.M33 * scaleFactor;
+		    matrix.M34 = matrix.M34 * scaleFactor;
+		    matrix.M41 = matrix.M41 * scaleFactor;
+		    matrix.M42 = matrix.M42 * scaleFactor;
+		    matrix.M43 = matrix.M43 * scaleFactor;
+		    matrix.M44 = matrix.M44 * scaleFactor;
+		    return matrix;
+        }
+
+        /// <summary>
         /// Subtracts the values of one <see cref="Matrix"/> from another <see cref="Matrix"/>.
         /// </summary>
         /// <param name="matrix1">Source <see cref="Matrix"/> on the left of the sub sign.</param>
@@ -2445,10 +2487,23 @@ namespace Microsoft.Xna.Framework
             
             result = ret;
         }
+
+        /// <summary>
+        /// Returns a <see cref="System.Numerics.Matrix4x4"/>.
+        /// </summary>
+        public System.Numerics.Matrix4x4 ToNumerics()
+        {
+            return new System.Numerics.Matrix4x4(
+                this.M11, this.M12, this.M13, this.M14,
+                this.M21, this.M22, this.M23, this.M24,
+                this.M31, this.M32, this.M33, this.M34,
+                this.M41, this.M42, this.M43, this.M44);
+        }
+
         #endregion
-		
-		#region Private Static Methods
-        
+
+        #region Private Static Methods
+
         /// <summary>
         /// Helper method for using the Laplace expansion theorem using two rows expansions to calculate major and 
         /// minor determinants of a 4x4 matrix. This method is used for inverting a matrix.

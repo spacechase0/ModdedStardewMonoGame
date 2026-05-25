@@ -127,7 +127,7 @@ namespace Microsoft.Xna.Framework.Audio
                         }
 
                         read = reader.ReadSamples(readBuffer, 0, read);
-                        OggStream.CastBuffer(readBuffer, castBuffer, read);
+                        OggStreamer.Instance.CastBuffer(readBuffer, castBuffer, read);
                         Buffer.BlockCopy(castBuffer, 0, buffer, 0, read * BytesPerSample);                                                
 
                         queue.Enqueue(buffer);

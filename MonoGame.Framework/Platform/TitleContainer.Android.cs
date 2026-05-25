@@ -1,4 +1,4 @@
-// MonoGame - Copyright (C) The MonoGame Team
+// MonoGame - Copyright (C) MonoGame Foundation, Inc
 // This file is subject to the terms and conditions defined in
 // file 'LICENSE.txt', which is part of this source code package.
 
@@ -12,7 +12,14 @@ namespace Microsoft.Xna.Framework
         private static Stream PlatformOpenStream(string safeName)
         {
             safeName = safeName.Replace("//", "/");
-            return Android.App.Application.Context.Assets.Open(safeName);
+            try
+            {
+                return Android.App.Application.Context.Assets.Open(safeName);
+            }
+            catch
+            {
+                return null;
+            }
         }
     }
 }

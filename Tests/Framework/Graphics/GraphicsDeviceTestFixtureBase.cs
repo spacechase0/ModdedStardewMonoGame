@@ -1,8 +1,9 @@
-﻿// MonoGame - Copyright (C) The MonoGame Team
+﻿// MonoGame - Copyright (C) MonoGame Foundation, Inc
 // This file is subject to the terms and conditions defined in
 // file 'LICENSE.txt', which is part of this source code package.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,9 +14,11 @@ using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Tests.Components;
 using MonoGame.Tests.Utilities;
 using NUnit.Framework;
+using NUnit.Framework.Internal;
 
 namespace MonoGame.Tests.Graphics
 {
+    [RunOnUI] 
     internal class GraphicsDeviceTestFixtureBase
     {
         protected TestGameBase game;
@@ -49,6 +52,7 @@ namespace MonoGame.Tests.Graphics
         #region SetUp and TearDown
 
         [SetUp]
+        [RunOnUI]
         public virtual void SetUp()
         {
             game = new TestGameBase();
@@ -77,6 +81,7 @@ namespace MonoGame.Tests.Graphics
         }
 
         [TearDown]
+        [RunOnUI]
         public virtual void TearDown()
         {
             game.Dispose();
@@ -162,7 +167,7 @@ namespace MonoGame.Tests.Graphics
             var referenceImageDirectory = Paths.ReferenceImage(folderName);
             var outputDirectory = Paths.CapturedFrame(folderName);
             var fileName = TestContext.CurrentContext.GetTestFrameFileNameFormat(_totalFramesExpected);
-            var capturedImagePath = Path.Combine(outputDirectory, fileName);
+            var capturedImagePath = Path.Combine(TestContext.CurrentContext.TestDirectory, outputDirectory, fileName);
             var referenceImagePath = Path.Combine(referenceImageDirectory, fileName);
             
             var allResults = new List<FrameComparisonResult>();
@@ -183,7 +188,7 @@ namespace MonoGame.Tests.Graphics
                     {
                         Directory.CreateDirectory(outputDirectory);
                         _writerThread.AddAction(() =>
-                            frame.Save(capturedPath));
+                            frame.Save(capturedPath, "Capture"));
                     }
                     noReference.Add(referencePath);
                     continue;
@@ -209,7 +214,7 @@ namespace MonoGame.Tests.Graphics
                 {
                     Directory.CreateDirectory(outputDirectory);
                     _writerThread.AddAction(() =>
-                        result.CapturedData.Save(result.CapturedImagePath));
+                        result.CapturedData.Save(result.CapturedImagePath, "Capture"));
                 }
 
                 if (result.SaveDiff)
@@ -314,7 +319,7 @@ namespace MonoGame.Tests.Graphics
         {
             var diff = CreateDiff(capture, reference);
             Normalize(diff);
-            diff.Save(outputPath);
+            diff.Save(outputPath, "Diff");
         }
         
         private static FramePixelData CreateDiff (FramePixelData a, FramePixelData b)
