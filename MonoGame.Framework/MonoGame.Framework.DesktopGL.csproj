@@ -90,67 +90,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!--
-    <Content Include="..\ThirdParty\Dependencies\openal-soft\Windows\x86\soft_oal.dll">
-      <Link>x86\soft_oal.dll</Link>
-      <PackagePath>runtimes\win-x86\native</PackagePath>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>-->
-		<!--
-    <Content Include="..\ThirdParty\Dependencies\SDL\Windows\x86\SDL2.dll">
-      <Link>x86\SDL2.dll</Link>
-      <PackagePath>runtimes\win-x86\native</PackagePath>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>-->
-		<Content Include="..\ThirdParty\Dependencies\SDL\Windows\x64\SDL2.dll">
-			<Link>SDL2.dll</Link>
-			<PackagePath>runtimes\win-x64\native</PackagePath>
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
-		<Content Include="..\ThirdParty\Dependencies\SDL\Linux\x64\libSDL2-2.0.so.0">
-			<Link>libSDL2-2.0.so.0</Link>
-			<PackagePath>runtimes\linux-x64\native</PackagePath>
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
-		<Content Include="..\ThirdParty\Dependencies\SDL\MacOS\Universal\libSDL2-2.0.0.dylib">
-			<Link>libSDL2-2.0.0.dylib</Link>
-			<PackagePath>runtimes\osx\native</PackagePath>
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
 
 		<Content Include="MonoGame.Framework.DesktopGL.targets" PackagePath="build" />
 	</ItemGroup>
-
-	<Choose>
-		<When Condition="!$(DefineConstants.Contains('FAUDIO'))">
-			<ItemGroup>
-				<Content Include="..\ThirdParty\Dependencies\openal-soft\Windows\x64\soft_oal.dll">
-					<Link>soft_oal.dll</Link>
-					<PackagePath>runtimes\win-x64\native</PackagePath>
-					<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-				</Content>
-				<Content Include="..\ThirdParty\Dependencies\openal-soft\Linux\x64\libopenal.so.1">
-					<Link>libopenal.so.1</Link>
-					<PackagePath>runtimes\linux-x64\native</PackagePath>
-					<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-				</Content>
-				<Content Include="..\ThirdParty\Dependencies\openal-soft\MacOS\Universal\libopenal.1.dylib">
-					<Link>libopenal.1.dylib</Link>
-					<PackagePath>runtimes\osx\native</PackagePath>
-					<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-				</Content>
-			</ItemGroup>
-		</When>
-
-		<When Condition="$(DefineConstants.Contains('FAUDIO'))">
-			<ItemGroup>
-				<ProjectReference Include="..\..\FAudio\FAudio-CS.Core.csproj" />
-				<None Update="FAudio.dll">
-					<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-				</None>
-			</ItemGroup>
-		</When>
-	</Choose>
 
 	<Import Project="Platform\OpenGL.targets" />
 	<Import Project="MonoGame.Framework.Devices.Sensors.targets" />

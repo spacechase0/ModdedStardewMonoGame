@@ -379,7 +379,12 @@ namespace Microsoft.Xna.Framework
         /// <summary>
         /// Raised when this game is exiting.
         /// </summary>
-        public event EventHandler<ExitingEventArgs> Exiting;
+        public event EventHandler<EventArgs> Exiting;
+
+        /// <summary>
+        /// Raised when this game is exiting.
+        /// </summary>
+        public event EventHandler<ExitingEventArgs> ExitingCancelable;
 
         #endregion
 
@@ -673,10 +678,12 @@ namespace Microsoft.Xna.Framework
             {
                 var exitingEventArgs = new ExitingEventArgs();
 
-                OnExiting(this, exitingEventArgs);
+                OnExitingCancelable(this, exitingEventArgs);
 
                 if (!exitingEventArgs.Cancel)
                 {
+                    OnExiting(this, exitingEventArgs);
+
                     UnloadContent();
                     Platform.Exit();
                     EndRun();
@@ -846,6 +853,16 @@ namespace Microsoft.Xna.Framework
         protected virtual void OnExiting(object sender, ExitingEventArgs args)
         {
             EventHelpers.Raise(sender, Exiting, args);
+        }
+
+        /// <summary>
+        /// Called when the game is exiting. Raises the <see cref="Exiting"/> event.
+        /// </summary>
+        /// <param name="sender">This <see cref="Game"/>.</param>
+        /// <param name="args">The arguments to the <see cref="Exiting"/> event.</param>
+        protected virtual void OnExitingCancelable(object sender, ExitingEventArgs args)
+        {
+            EventHelpers.Raise(sender, ExitingCancelable, args);
         }
 		
         /// <summary>
