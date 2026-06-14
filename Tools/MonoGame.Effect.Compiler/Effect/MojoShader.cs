@@ -431,9 +431,13 @@ namespace MonoGame.Effect
 		    
 		    /// int
 		    public int minor_ver;
-		    
-		    /// int
-			public int uniform_count;
+
+            /// char*
+		    [MarshalAs(UnmanagedType.LPStr)]
+            public string mainfn;
+
+            /// int
+            public int uniform_count;
 		    
 		    /// MOJOSHADER_uniform*
 		    public IntPtr uniforms;
@@ -2808,6 +2812,7 @@ namespace MonoGame.Effect
 		    
 		    /// Return Type: MOJOSHADER_parseData*
 		    ///profile: char*
+		    ///mainfn: char*
 		    ///tokenbuf: char*
 		    ///bufsize: int
 		    ///swiz: MOJOSHADER_swizzle*
@@ -2818,7 +2823,9 @@ namespace MonoGame.Effect
 		    ///f: MOJOSHADER_free
 		    ///d: void*
 		    [DllImport(mojoshader_dll, EntryPoint="MOJOSHADER_parse")]
-		public static extern  IntPtr MOJOSHADER_parse([In()] [MarshalAs(UnmanagedType.LPStr)] string profile, [In()] byte[] tokenbuf, int bufsize, IntPtr swiz, int swizcount, IntPtr smap, int smapcount, IntPtr m, IntPtr f, IntPtr d) ;
+		public static extern  IntPtr MOJOSHADER_parse([In()] [MarshalAs(UnmanagedType.LPStr)] string profile,
+                [In()] [MarshalAs(UnmanagedType.LPStr)] string mainfn,
+                [In()] byte[] tokenbuf, int bufsize, IntPtr swiz, int swizcount, IntPtr smap, int smapcount, IntPtr m, IntPtr f, IntPtr d) ;
 		
 		    
 		    /// Return Type: void

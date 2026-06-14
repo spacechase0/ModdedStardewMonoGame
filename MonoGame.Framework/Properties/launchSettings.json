@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "MonoGame.Framework.DesktopGL": {
+      "commandName": "Project"
+    }
+  }
+}

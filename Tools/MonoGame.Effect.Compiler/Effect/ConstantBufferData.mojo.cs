@@ -18,8 +18,10 @@ namespace MonoGame.Effect
 			int minRegister = short.MaxValue;
 			int maxRegister = 0;
 
-			var registerSize = (set == MojoShader.MOJOSHADER_symbolRegisterSet.MOJOSHADER_SYMREGSET_BOOL ? 1 : 4) * 4;
+            int elemSize = (set == MojoShader.MOJOSHADER_symbolRegisterSet.MOJOSHADER_SYMREGSET_BOOL ? 1 : 4);
+            var registerSize = (set == MojoShader.MOJOSHADER_symbolRegisterSet.MOJOSHADER_SYMREGSET_BOOL ? 1 : 4) * 4;
 
+            int offset = 0;
 			foreach (var symbol in symbols) {
 				if (symbol.register_set != set)
 					continue;
@@ -27,7 +29,7 @@ namespace MonoGame.Effect
 				// Create the parameter.
 				var parm = GetParameterFromSymbol (symbol);
 
-				var offset = (int)symbol.register_index * registerSize;
+				//var offset = (int)symbol.register_index * registerSize;
 				parm.bufferOffset = offset;
 
 				Parameters.Add (parm);
@@ -35,9 +37,11 @@ namespace MonoGame.Effect
 
                 minRegister = Math.Min(minRegister, (int)symbol.register_index);
                 maxRegister = Math.Max(maxRegister, (int)(symbol.register_index + symbol.register_count));
+                offset += (int)(symbol.info.columns * symbol.info.rows * symbol.info.elements * elemSize + registerSize - 1) / registerSize * registerSize;
             }
 
-            Size = Math.Max(maxRegister - minRegister, 0) * registerSize;
+            //Size = Math.Max(maxRegister - minRegister, 0) * registerSize;
+            Size = offset;
         }
 
         private static EffectObject.d3dx_parameter GetParameterFromSymbol(MojoShader.MOJOSHADER_symbol symbol)

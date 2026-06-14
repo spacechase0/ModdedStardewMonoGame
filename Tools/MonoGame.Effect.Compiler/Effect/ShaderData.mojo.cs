@@ -16,6 +16,7 @@ namespace MonoGame.Effect
 
 			var parseDataPtr = MojoShader.NativeMethods.MOJOSHADER_parse (
 				"glsl",
+                "main",
 				byteCode,
 				byteCode.Length,
 				IntPtr.Zero,
